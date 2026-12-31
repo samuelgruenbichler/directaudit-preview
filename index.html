@@ -71,6 +71,13 @@
   .band .btn { margin-top: 24px; }
   footer { padding: 30px 0 44px; color: var(--muted); font-size: 14px; background: var(--soft); border-top: 3px solid var(--green); }
   footer .row { display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: space-between; }
+  ul.facts { list-style: none; padding: 0; margin: 22px 0 0; display: flex; flex-wrap: wrap; gap: 8px 26px; font-weight: 600; color: var(--navy); font-size: 15px; }
+  ul.facts li { padding-left: 24px; position: relative; }
+  ul.facts li::before { content: ""; position: absolute; left: 2px; top: .5em; width: 11px; height: 6px; border-left: 3px solid var(--green); border-bottom: 3px solid var(--green); transform: rotate(-45deg); }
+  .midcta { margin-top: 36px; padding: 22px 26px; background: var(--soft); border: 1px solid var(--line); border-left: 4px solid var(--green); border-radius: 4px; display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; justify-content: space-between; }
+  .midcta p { margin: 0; font-size: 18px; color: var(--navy); }
+  .about { margin-bottom: 40px; }
+  .about p { max-width: 74ch; margin: 0; }
   @media (max-width: 860px) {
     .g2, .g3, .split, .compare, .band { grid-template-columns: 1fr; }
     .band { padding: 28px; }
@@ -92,8 +99,8 @@
     <div class="wrap">
       <nav>
         <a href="#use-cases">Use cases</a>
-        <a href="#how">How it works</a>
         <a href="#results">What you get</a>
+        <a href="#how">How it works</a>
         <a href="#ai">directaudit and AI</a>
         <a href="#faq">Questions</a>
         <a href="#trial">Guided trial</a>
@@ -112,6 +119,11 @@
       <a class="btn" href="#trial">Request a guided trial</a>
       <a class="btn ghost" href="#how">How it works</a>
     </div>
+    <ul class="facts">
+      <li>Your original source stays untouched</li>
+      <li>Runs on your IBM i</li>
+      <li>For RPG, CL and COBOL</li>
+    </ul>
     <p class="note">directaudit is the continuation of RTPA, the Real-Time Program Audit.</p>
 
     <figure class="shot">
@@ -149,31 +161,9 @@
     </div>
   </section>
 
-  <section id="how">
-    <div class="wrap">
-      <h2>How it works</h2>
-      <p class="sub">directaudit works on a copy. Your original source is never modified, and your production objects stay where they are.</p>
-      <div class="grid g3">
-        <div class="card">
-          <div class="num">1</div>
-          <h3>Instrument</h3>
-          <p>directaudit adds audit statements to a temporary copy of the source and compiles it into a separate library. You need the authority to edit and compile the source.</p>
-        </div>
-        <div class="card">
-          <div class="num">2</div>
-          <h3>Run</h3>
-          <p>Put the audit library ahead of the application in the library list of the job you want to observe. The program runs as usual and writes its record. Running it needs no special authority.</p>
-        </div>
-        <div class="card">
-          <div class="num">3</div>
-          <h3>Read</h3>
-          <p>Open the run in the browser or as a printable HTML report. Search it, jump through it, and see how long each line took.</p>
-        </div>
-      </div>
-    </div>
-  </section>
 
-  <section class="alt" id="results">
+
+  <section id="results">
     <div class="wrap split">
       <div>
         <h2>What the record gives you</h2>
@@ -194,6 +184,35 @@
     </div>
   </section>
 
+  <section class="alt" id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p class="sub">directaudit works on a copy. Your original source is never modified, and your production objects stay where they are.</p>
+      <div class="grid g3">
+        <div class="card">
+          <div class="num">1</div>
+          <h3>Instrument</h3>
+          <p>directaudit adds audit statements to a temporary copy of the source and compiles it into a separate library. You need the authority to edit and compile the source.</p>
+        </div>
+        <div class="card">
+          <div class="num">2</div>
+          <h3>Run</h3>
+          <p>Put the audit library ahead of the application in the library list of the job you want to observe. The program runs as usual and writes its record. Running it needs no special authority.</p>
+        </div>
+        <div class="card">
+          <div class="num">3</div>
+          <h3>Read</h3>
+          <p>Open the run in the browser or as a printable HTML report. Search it, jump through it, and see how long each line took.</p>
+        </div>
+      </div>
+      <h2 style="margin-top:56px">Supported languages</h2>
+      <div class="chips">
+        <span class="chip">RPG III</span><span class="chip">RPG IV</span><span class="chip">Free-form RPG</span><span class="chip">SQLRPGLE</span><span class="chip">CL</span><span class="chip">CLLE</span><span class="chip">COBOL</span>
+      </div>
+      <p class="sub" style="margin:0">Runs on IBM i 7.3 and later.</p>
+    </div>
+  </section>
+
   <section>
     <div class="wrap">
       <h2>What the code could do, and what it did</h2>
@@ -210,7 +229,7 @@
       </div>
 
       <h2 id="ai" style="margin-top:64px">Already using an AI coding assistant?</h2>
-      <p class="sub">AI assistants read your source and reason about it. directaudit records the run itself. That makes the two good partners, and it makes directaudit a different kind of tool in four ways.</p>
+      <p class="sub">AI assistants read your source and reason about it. directaudit records the run itself. That makes the two good partners, and it makes directaudit a different kind of tool.</p>
       <div class="grid g2">
         <div class="card">
           <h3>A record, not an answer</h3>
@@ -228,13 +247,28 @@
           <h3>Built for RPG, CL and COBOL</h3>
           <p>directaudit was written for these languages, including fixed-format RPG III and IV. It does not guess at what your code means; it instruments it by the rules of the language and lets the program report on itself.</p>
         </div>
+        <div class="card">
+          <h3>Sees the real environment</h3>
+          <p>Library lists, overrides and the data in your files are not in the source. The record shows which programs actually ran and which records were actually read, with their keys.</p>
+        </div>
+        <div class="card">
+          <h3>Complete, however large the program</h3>
+          <p>Thousands of statements across many programs are a lot to keep in view, for a person and for an assistant. The record covers the whole run, and you search it instead of reading it.</p>
+        </div>
+        <div class="card">
+          <h3>Something you can file</h3>
+          <p>A printable HTML report per run documents what a sensitive process executed. For very large runs the report has a size limit; those are read and searched in the browser. An explanation is not a record; this is.</p>
+        </div>
+        <div class="card">
+          <h3>No language model inside</h3>
+          <p>directaudit contains no language model, and there is no prompting to learn: a developer reads a record in the browser. For teams whose use of AI tools is restricted, that is one question less.</p>
+        </div>
       </div>
 
-      <h2 style="margin-top:64px">Supported languages</h2>
-      <div class="chips">
-        <span class="chip">RPG III</span><span class="chip">RPG IV</span><span class="chip">Free-form RPG</span><span class="chip">SQLRPGLE</span><span class="chip">CL</span><span class="chip">CLLE</span><span class="chip">COBOL</span>
+      <div class="midcta">
+        <p>The quickest way to judge it: a record of code you know.</p>
+        <a class="btn" href="#trial">Request a guided trial</a>
       </div>
-      <p class="sub" style="margin:0">Runs on IBM i 7.3 and later.</p>
     </div>
   </section>
 
@@ -253,6 +287,10 @@
 
   <section id="trial">
     <div class="wrap">
+      <div class="about">
+        <h2>Who is behind directaudit</h2>
+        <p>directaudit is developed by Toolmaker Advanced Efficiency GmbH in Kaufering, Germany. Toolmaker builds software for IBM i, among it directmail for e-mail and directarchiv for document archiving. directaudit continues RTPA, the Real-Time Program Audit. Toolmaker owns the product and develops it further.</p>
+      </div>
       <div class="band">
         <div>
           <h2>Try it on one of your own programs</h2>
