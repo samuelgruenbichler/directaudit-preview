@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>directaudit: runtime program audit for RPG, CL and COBOL on IBM i</title>
+<meta name="description" content="directaudit records every statement your IBM i programs execute at run time, with timestamps and variable values. Debug backwards, understand inherited RPG, CL and COBOL code, and find the lines that never run. Formerly RTPA.">
+<style>
+  :root {
+    --bg: #f6f8fc; --surface: #ffffff; --ink: #0f1b33; --muted: #55627a; --line: #dfe5f0;
+    --brand: #2f6bff; --brand-ink: #ffffff; --brand-soft: #e8efff; --deep: #0b1630; --deep-ink: #e9eefb;
+    --deep-muted: #a8b6d6; --ok: #0e8f6e; --shadow: 0 18px 50px rgba(15, 27, 51, .12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0a1122; --surface: #111a30; --ink: #e9eefb; --muted: #a3b0cc; --line: #23304d;
+      --brand: #6f9bff; --brand-ink: #071127; --brand-soft: #172447; --deep: #060c1a; --deep-ink: #e9eefb;
+      --deep-muted: #9aa9cb; --ok: #4fd1ad; --shadow: 0 18px 50px rgba(0, 0, 0, .45);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  a { color: var(--brand); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  header.top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .nav { display: flex; align-items: center; gap: 28px; height: 64px; }
+  .logo { font-weight: 800; font-size: 20px; letter-spacing: -.02em; color: var(--ink); text-decoration: none; }
+  .logo small { font-weight: 500; color: var(--muted); font-size: 13px; margin-left: 8px; letter-spacing: 0; }
+  .nav nav { margin-left: auto; display: flex; gap: 22px; }
+  .nav nav a { color: var(--muted); text-decoration: none; font-size: 15px; }
+  .nav nav a:hover { color: var(--ink); }
+  .btn { display: inline-block; background: var(--brand); color: var(--brand-ink); text-decoration: none; font-weight: 650; padding: 12px 20px; border-radius: 10px; border: 1px solid var(--brand); }
+  .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+  .btn.small { padding: 8px 14px; font-size: 15px; }
+  .hero { padding-top: 84px; padding-bottom: 56px; }
+  .eyebrow { display: inline-block; font-size: 13px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--brand); background: var(--brand-soft); padding: 6px 12px; border-radius: 999px; }
+  h1 { font-size: clamp(36px, 5.4vw, 60px); line-height: 1.06; letter-spacing: -.03em; margin: 20px 0 20px; max-width: 16ch; }
+  .lead { font-size: clamp(18px, 2vw, 21px); color: var(--muted); max-width: 62ch; margin: 0 0 30px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .note { color: var(--muted); font-size: 14px; margin-top: 18px; }
+  .shot { margin-top: 52px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); background: var(--surface); }
+  .shot img { display: block; width: 100%; height: auto; }
+  .shot figcaption { padding: 12px 18px; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); }
+  section { padding: 72px 0; }
+  section.alt { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  h2 { font-size: clamp(28px, 3.4vw, 38px); line-height: 1.15; letter-spacing: -.02em; margin: 0 0 14px; max-width: 24ch; }
+  .sub { color: var(--muted); max-width: 66ch; margin: 0 0 40px; }
+  .grid { display: grid; gap: 20px; }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 26px; }
+  section.alt .card { background: var(--bg); }
+  .card h3 { margin: 0 0 8px; font-size: 20px; letter-spacing: -.01em; }
+  .card p { margin: 0; color: var(--muted); }
+  .num { display: inline-flex; width: 34px; height: 34px; align-items: center; justify-content: center; border-radius: 9px; background: var(--brand-soft); color: var(--brand); font-weight: 750; margin-bottom: 14px; }
+  .split { display: grid; grid-template-columns: 1fr 1.25fr; gap: 44px; align-items: center; }
+  ul.check { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  ul.check li { padding-left: 30px; position: relative; }
+  ul.check li::before { content: ""; position: absolute; left: 4px; top: .5em; width: 12px; height: 7px; border-left: 2.5px solid var(--ok); border-bottom: 2.5px solid var(--ok); transform: rotate(-45deg); }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 16px; }
+  .chip { font: 600 14px/1 ui-monospace, "Cascadia Mono", Consolas, monospace; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .compare .card.hl { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+  dl.faq { margin: 0; display: grid; gap: 14px; }
+  dl.faq div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px 24px; }
+  dl.faq dt { font-weight: 700; margin-bottom: 6px; }
+  dl.faq dd { margin: 0; color: var(--muted); }
+  .band { background: var(--deep); color: var(--deep-ink); border-radius: 20px; padding: 52px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 36px; align-items: center; }
+  .band h2 { color: var(--deep-ink); max-width: 20ch; }
+  .band p { color: var(--deep-muted); margin: 0; }
+  .band ol { margin: 0; padding-left: 20px; color: var(--deep-muted); display: grid; gap: 8px; }
+  .band .btn { margin-top: 24px; }
+  footer { padding: 40px 0 56px; color: var(--muted); font-size: 14px; }
+  footer .row { display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 24px; }
+  .draft { background: #ffd666; color: #3a2c00; text-align: center; font-size: 14px; font-weight: 600; padding: 7px 16px; }
+  @media (max-width: 860px) {
+    .nav > .btn { margin-left: auto; }
+    .g2, .g3, .split, .compare, .band { grid-template-columns: 1fr; }
+    .nav nav { display: none; }
+    .band { padding: 32px; }
+    .hero { padding-top: 56px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="draft">Preview draft. Not published, content subject to change.</div>
+
+<header class="top">
+  <div class="wrap nav">
+    <a class="logo" href="#top">directaudit<small>by Toolmaker</small></a>
+    <nav>
+      <a href="#use-cases">Use cases</a>
+      <a href="#how">How it works</a>
+      <a href="#results">What you get</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn small" href="#trial">Request a trial</a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <span class="eyebrow">Runtime program audit for IBM i</span>
+    <h1>See what your RPG, CL and COBOL programs really do.</h1>
+    <p class="lead">directaudit records every statement your IBM i programs execute at run time, with timestamps and variable values. Debug backwards from the error, understand code nobody on the team wrote, and find the lines that never run.</p>
+    <div class="cta">
+      <a class="btn" href="#trial">Request a guided trial</a>
+      <a class="btn ghost" href="#how">How it works</a>
+    </div>
+    <p class="note">directaudit is the continuation of RTPA, the Real-Time Program Audit.</p>
+
+    <figure class="shot">
+      <img src="img/runs.png" alt="directaudit in the browser: list of recorded runs with start program, duration, number of recorded lines and links to the HTML report, and the selected run with its trace search below">
+      <figcaption>Recorded runs in the browser: who ran what, how long it took, how many lines were recorded, with the trace and the printable report one click away.</figcaption>
+    </figure>
+  </div>
+
+  <section class="alt" id="use-cases">
+    <div class="wrap">
+      <h2>Four problems it takes off your desk</h2>
+      <p class="sub">A debugger shows you the present. directaudit gives you the complete record of a run, so you can read it in any direction, as often as you need.</p>
+      <div class="grid g2">
+        <div class="card">
+          <div class="num">1</div>
+          <h3>Debug backwards</h3>
+          <p>Start at the wrong result and read the trace back to the statement that caused it. No guessing where to set the breakpoint, no re-running the job until you catch it.</p>
+        </div>
+        <div class="card">
+          <div class="num">2</div>
+          <h3>Analyze errors under real conditions</h3>
+          <p>Some errors only happen for one user, with one set of data. Let directaudit run along in that user's environment and get a record of exactly what happened there.</p>
+        </div>
+        <div class="card">
+          <div class="num">3</div>
+          <h3>Take over inherited programs</h3>
+          <p>Thousands of statements, and the developer who wrote them is no longer available. A record of real runs shows which paths the program takes and which values drive them, before you change or modernize it.</p>
+        </div>
+        <div class="card">
+          <div class="num">4</div>
+          <h3>Document critical code paths</h3>
+          <p>Postings, pricing, payments: keep a complete record of what the programs behind them executed, so that every run of a sensitive process can be traced afterwards.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p class="sub">directaudit works on a copy. Your original source is never modified, and your production objects stay where they are.</p>
+      <div class="grid g3">
+        <div class="card">
+          <div class="num">1</div>
+          <h3>Instrument</h3>
+          <p>directaudit adds audit statements to a temporary copy of the source and compiles it into a separate library. You need the authority to edit and compile the source.</p>
+        </div>
+        <div class="card">
+          <div class="num">2</div>
+          <h3>Run</h3>
+          <p>Put the audit library ahead of the application in the library list of the job you want to observe. The program runs as usual and writes its record. Running it needs no special authority.</p>
+        </div>
+        <div class="card">
+          <div class="num">3</div>
+          <h3>Read</h3>
+          <p>Open the run in the browser or as a printable HTML report. Search it, jump through it, and see how long each line took.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="results">
+    <div class="wrap split">
+      <div>
+        <h2>What the record gives you</h2>
+        <p class="sub" style="margin-bottom:24px">Three views of the same facts.</p>
+        <ul class="check">
+          <li><strong>The audit trail.</strong> Every executed statement in sequence, with timestamps, file access and variable values.</li>
+          <li><strong>Run time per line.</strong> See where the time actually goes, down to the statement.</li>
+          <li><strong>Unused code.</strong> Statements that no recorded run has executed: candidates for dead code or for a missing test case.</li>
+          <li><strong>Search across the run.</strong> Find a program, a word in a statement or a value, and jump to it.</li>
+          <li><strong>A printable HTML report</strong> per run, to file or to hand to a colleague.</li>
+          <li><strong>Browser interface in English and German</strong>, next to the 5250 screens.</li>
+        </ul>
+      </div>
+      <figure class="shot" style="margin-top:0">
+        <img src="img/unused-code.png" alt="directaudit unused code view: a program with 102 of 590 compiled lines never executed, and the source lines listed below">
+        <figcaption>Unused code: 102 of 590 lines of this program were never executed in any recorded run.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>What the code could do, and what it did</h2>
+      <p class="sub">Cross-reference and static analysis tools are valuable. They answer a different question.</p>
+      <div class="compare">
+        <div class="card">
+          <h3>Static analysis</h3>
+          <p>Reads the source and shows every path the program could take, every file it could touch, every caller it could have. It cannot tell you which of them happened last night.</p>
+        </div>
+        <div class="card hl">
+          <h3>directaudit</h3>
+          <p>Records the run itself: the statements that were executed, in order, with the values they worked on. Facts from run time, for the one job you care about.</p>
+        </div>
+      </div>
+
+      <h2 style="margin-top:64px">Supported languages</h2>
+      <div class="chips">
+        <span class="chip">RPG III</span><span class="chip">RPG IV</span><span class="chip">Free-form RPG</span><span class="chip">SQLRPGLE</span><span class="chip">CL</span><span class="chip">CLLE</span><span class="chip">COBOL</span>
+      </div>
+      <p class="sub" style="margin:0">Runs on IBM i 7.3 and later.</p>
+    </div>
+  </section>
+
+  <section class="alt" id="faq">
+    <div class="wrap">
+      <h2 style="margin-bottom:32px">Questions developers ask first</h2>
+      <dl class="faq">
+        <div><dt>Does directaudit change my source code?</dt><dd>No. The audit statements go into a temporary copy that exists only for the compile. Your original source members stay untouched.</dd></div>
+        <div><dt>Does it replace my production objects?</dt><dd>No. The instrumented program is compiled into a separate library. Only jobs that have this library ahead of the application in their library list run the instrumented version.</dd></div>
+        <div><dt>Can I record just one user or one job?</dt><dd>There is no switch for it in the product; you control it through the library list. Add the audit library to the job you want to observe, and everyone else keeps running the original program.</dd></div>
+        <div><dt>What authority do I need?</dt><dd>To instrument a program you need to be allowed to edit and compile its source. Running an instrumented program needs no special authority.</dd></div>
+        <div><dt>Is this the product that used to be called RTPA?</dt><dd>Yes. directaudit continues RTPA, the Real-Time Program Audit originally developed by Harkins &amp; Associates. Toolmaker owns the product today, maintains it and has added the browser interface.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="trial">
+    <div class="wrap">
+      <div class="band">
+        <div>
+          <h2>Try it on one of your own programs</h2>
+          <p>The quickest way to judge directaudit is to see a record of code you know. We set it up together with you and walk through the result.</p>
+          <a class="btn" href="mailto:info@toolmaker.de?subject=directaudit%20guided%20trial&amp;body=Company%3A%0AIBM%20i%20release%3A%0ALanguages%20in%20use%20(RPG%2C%20CL%2C%20COBOL)%3A%0AWhat%20we%20would%20like%20to%20look%20at%3A%0A">Request a guided trial</a>
+        </div>
+        <ol>
+          <li>You tell us your IBM i release and the languages you use.</li>
+          <li>We install directaudit with you in a remote session and provide a trial license.</li>
+          <li>Together we instrument one of your programs, run it and read the audit trail.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <span>directaudit is a product of Toolmaker Advanced Efficiency GmbH, Kaufering, Germany.</span>
+      <span><a href="https://www.toolmaker.de/">toolmaker.de</a> · Imprint · Privacy</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
