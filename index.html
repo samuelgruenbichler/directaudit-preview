@@ -78,7 +78,32 @@
   .midcta p { margin: 0; font-size: 18px; color: var(--navy); }
   .about { margin-bottom: 40px; }
   .about p { max-width: 74ch; margin: 0; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 4px; }
+  table.cmp { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 15px; background: var(--white); }
+  table.cmp th, table.cmp td { text-align: left; vertical-align: top; padding: 13px 16px; border-bottom: 1px solid var(--line); }
+  table.cmp thead th { background: var(--navy); color: var(--white); font-weight: 700; border-bottom: 0; }
+  table.cmp tbody th { width: 21%; color: var(--navy); font-weight: 700; background: var(--soft); }
+  table.cmp td:last-child { border-left: 3px solid var(--green); }
+  table.cmp tbody tr:last-child th, table.cmp tbody tr:last-child td { border-bottom: 0; }
+  .fine { font-size: 13px; color: var(--muted); max-width: 100ch; margin: 12px 0 22px; }
+  .demo { margin-top: 52px; padding-top: 40px; border-top: 1px solid var(--line); }
+  .demogrid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 28px; align-items: start; }
+  .tracebox { border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: var(--white); }
+  .tracehead { background: var(--navy); color: var(--white); font-size: 13px; font-weight: 700; padding: 8px 14px; }
+  pre.trace { margin: 0; padding: 12px 0; overflow-x: auto; font: 13px/1.5 Consolas, "Cascadia Mono", "Courier New", monospace; color: var(--text); }
+  pre.trace span { display: block; padding: 0 14px; white-space: pre; position: relative; }
+  pre.trace .st { color: var(--navy); font-weight: 700; }
+  pre.trace .val { color: #4d6b00; }
+  pre.trace .dots { color: var(--muted); }
+  pre.trace .hl { background: #f3f8df; box-shadow: inset 4px 0 0 var(--green); }
+  pre.trace .step { position: absolute; right: 12px; top: 0; width: 22px; height: 20px; line-height: 20px; text-align: center; background: var(--green); color: var(--white); border-radius: 4px; font: 700 13px/20px "Open Sans", Arial, sans-serif; }
+  ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: s; }
+  ol.steps li { counter-increment: s; position: relative; padding: 14px 16px 14px 54px; border: 1px solid var(--line); border-radius: 4px; background: var(--soft); }
+  ol.steps li::before { content: counter(s); position: absolute; left: 16px; top: 14px; width: 26px; height: 26px; line-height: 26px; text-align: center; background: var(--green); color: var(--white); font-weight: 700; border-radius: 4px; }
+  ol.steps strong { color: var(--navy); }
+  .demofacts { margin-top: 24px; }
   @media (max-width: 860px) {
+    .demogrid { grid-template-columns: 1fr; }
     .g2, .g3, .split, .compare, .band { grid-template-columns: 1fr; }
     .band { padding: 28px; }
     .hero { padding-top: 40px; }
@@ -98,10 +123,12 @@
   <div class="greenbar">
     <div class="wrap">
       <nav>
+        <a href="#demo">A real record</a>
         <a href="#use-cases">Use cases</a>
         <a href="#results">What you get</a>
         <a href="#how">How it works</a>
         <a href="#ai">directaudit and AI</a>
+        <a href="#bob">IBM Bob</a>
         <a href="#faq">Questions</a>
         <a href="#trial">Guided trial</a>
       </nav>
@@ -126,10 +153,27 @@
     </ul>
     <p class="note">directaudit is the continuation of RTPA, the Real-Time Program Audit.</p>
 
-    <figure class="shot">
-      <img src="img/runs.png" alt="directaudit in the browser: list of recorded runs with start program, duration, number of recorded lines and links to the HTML report, and the selected run with its trace search below">
-      <figcaption>Recorded runs in the browser: who ran what, how long it took, how many lines were recorded, with the trace and the printable report one click away.</figcaption>
-    </figure>
+    <div class="demo" id="demo">
+      <h2>A real record, read backwards</h2>
+      <p class="sub">Customer 1003 was invoiced 356.00. It should have been 388.00. This is the audit trail of that run. Start at the wrong total and read upwards.</p>
+      <div class="demogrid">
+        <div class="tracebox">
+          <div class="tracehead">No.&nbsp;&nbsp;&nbsp;Line&nbsp;&nbsp;&nbsp;Statement, and beneath it the values recorded after it ran</div>
+          <pre class="trace"><span class="st"> 316    65 C                   EVAL      GROSS = OLQTY * OLPRICE</span><span class="val"> 317                                    250.00      20     12.50</span><span class="dots">  ...</span><span class="st"> 326    76 C                   EVAL(H)   DISC = GROSS * 0.10</span><span class="val"> 327                                    25.00</span><span class="val"> 328                                           250.00</span><span class="st hl"> 329    77 C                   EVAL      NET = GROSS - DISC<b class="step">3</b></span><span class="val hl"> 330                                  225.00</span><span class="val hl"> 331                                          250.00</span><span class="val hl"> 332                                                  25.00</span><span class="dots">  ...</span><span class="st hl"> 337    83 C                   EVAL      NET = NET - DISC<b class="step">2</b></span><span class="val hl"> 338                                  200.00</span><span class="val hl"> 339                                        200.00</span><span class="val hl"> 340                                                25.00</span><span class="dots">  ...</span><span class="st"> 440    87 C                   EVAL      ISTOTAL = ISTOTAL + NET</span><span class="val"> 441                                      356.00</span><span class="val"> 442                                                356.00</span><span class="val"> 443                                                      100.00</span><span class="dots">  ...</span><span class="st hl"> 455    99 C                   PARM                    ISTOTAL<b class="step">1</b></span><span class="val hl"> 456                                                    356.00</span></pre>
+        </div>
+        <ol class="steps">
+          <li><strong>The wrong total.</strong> The program hands on ISTOTAL = 356.00 for this customer.</li>
+          <li><strong>One step up.</strong> Line 83 subtracts the discount: NET becomes 200.00, with DISC = 25.00. So NET was 225.00 before.</li>
+          <li><strong>The cause.</strong> Line 77 had already subtracted it: 250.00 minus 25.00 is 225.00. This discount class gets its discount twice.</li>
+        </ol>
+      </div>
+      <div class="grid g3 demofacts">
+        <div class="card"><h3>Found in three steps</h3><p>No breakpoints and no second run. The record already holds the statements that ran and the values they produced.</p></div>
+        <div class="card"><h3>3,075 of 3,180 ms</h3><p>The timestamps in the same record show where the time went: three calls to one program, CRDCHK, took almost all of it.</p></div>
+        <div class="card"><h3>Never executed</h3><p>The subroutine CTRPRC, which handles a discount class that does not occur in the data, did not run once.</p></div>
+      </div>
+      <p class="fine">Excerpt from a real directaudit record: demo program INVTOT (RPG IV), run on our demo system on 31 December 2026. Numbers, statements and values as recorded; the layout is adapted for this page.</p>
+    </div>
   </div>
 
   <section class="alt" id="use-cases">
@@ -207,7 +251,7 @@
       </div>
       <h2 style="margin-top:56px">Supported languages</h2>
       <div class="chips">
-        <span class="chip">RPG III</span><span class="chip">RPG IV</span><span class="chip">Free-form RPG</span><span class="chip">SQLRPGLE</span><span class="chip">CL</span><span class="chip">CLLE</span><span class="chip">COBOL</span>
+        <span class="chip">RPG III</span><span class="chip">RPG IV</span><span class="chip">SQLRPGLE</span><span class="chip">CL</span><span class="chip">CLLE</span><span class="chip">COBOL</span>
       </div>
       <p class="sub" style="margin:0">Runs on IBM i 7.3 and later.</p>
     </div>
@@ -230,7 +274,7 @@
 
       <h2 id="ai" style="margin-top:64px">Already using an AI coding assistant?</h2>
       <p class="sub">AI assistants read your source and reason about it. directaudit records the run itself. That makes the two good partners, and it makes directaudit a different kind of tool.</p>
-      <div class="grid g2">
+      <div class="grid g3">
         <div class="card">
           <h3>A record, not an answer</h3>
           <p>An assistant gives you its best explanation, and may give a different one tomorrow. The audit trail is a recording: the same every time you open it, and you can check every line of it.</p>
@@ -263,9 +307,40 @@
           <h3>No language model inside</h3>
           <p>directaudit contains no language model, and there is no prompting to learn: a developer reads a record in the browser. For teams whose use of AI tools is restricted, that is one question less.</p>
         </div>
+        <div class="card">
+          <h3>A fixed price</h3>
+          <p>directaudit is licensed at a fixed price. No credits and no metering, so nothing runs out in the middle of a debugging session.</p>
+        </div>
       </div>
 
-      <div class="midcta">
+      
+      <h2 id="bob" style="margin-top:56px">directaudit and IBM Bob</h2>
+      <p class="sub">IBM Bob is IBM's AI development assistant, with a Premium Package for IBM i. The two answer different questions. This is how they differ, based on what IBM publishes about Bob.</p>
+      <div class="tablewrap">
+        <table class="cmp">
+          <thead>
+            <tr><th></th><th>IBM Bob with the Premium Package for i</th><th><span class="dg">direct</span>audit</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>What it is</th><td>An AI development assistant, in an IDE and in the terminal (Bob Shell).</td><td>A runtime program audit that runs on IBM i.</td></tr>
+            <tr><th>What it does for RPG and COBOL</th><td>IBM lists: explain complex RPG and COBOL programs, convert fixed-format RPG to free-format RPG, create technical documentation, produce unit tests.</td><td>Records what a program executes: every statement in sequence, with timestamps, file access and variable values.</td></tr>
+            <tr><th>Where its statements come from</th><td>Generated by language models. IBM names a mix of models including Anthropic Claude, Mistral open source models and IBM Granite.</td><td>Recorded by the instrumented program itself. No language model is involved.</td></tr>
+            <tr><th>Information from run time</th><td>IBM's tool list for the package includes running RPGUnit test suites with optional line-level or procedure-level code coverage. We found no tool in that list that records the statements of a running job with their values.</td><td>The complete record of the job you choose, whether a test or a real user's session.</td></tr>
+            <tr><th>Where it runs</th><td>As a service, with model inference in the region you select (US East, Europe, Japan). A self-hosted option, including air-gapped environments, has been available since 30 September 2026.</td><td>On your IBM i. Source code and recorded data stay on your system.</td></tr>
+            <tr><th>Pricing</th><td>Plans priced per instance, each with an allowance of Bobcoins: starting at USD 20.00 per instance with 50 Bobcoins. The Premium Package for IBM i is listed as starting at USD 40. IBM describes these prices as indicative.</td><td>A fixed license price, without usage metering.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fine">Information on IBM Bob as published by IBM and read on 31 December 2026:
+        <a href="https://newsroom.ibm.com/2026-04-28-introducing-ibm-bob-ai-development-partner-that-takes-enterprises-from-ai-assisted-coding-to-production-ready-software">announcement</a>,
+        <a href="https://www.ibm.com/new/announcements/introducing-the-ibm-bob-premium-package-for-i">Premium Package for i</a>,
+        <a href="https://bob.ibm.com/docs/ide/premium-packages/bob-for-i/tools">tool list</a>,
+        <a href="https://bob.ibm.com/docs/ide/security/data-residency">data residency</a>,
+        <a href="https://www.ibm.com/new/announcements/ibm-bob-expands-to-self-hosted-environments-for-sensitive-and-mission-critical-enterprise-software">self-hosted option</a>,
+        <a href="https://www.ibm.com/products/ai-coding-agent/pricing">pricing</a>.
+        Products change; please check IBM's pages for the current state. IBM and IBM i are trademarks of International Business Machines Corporation. Toolmaker is not affiliated with IBM.</p>
+      <p style="max-width:68ch">An assistant to explain and write code, and a record that shows what the code did: many teams will want both.</p>
+<div class="midcta">
         <p>The quickest way to judge it: a record of code you know.</p>
         <a class="btn" href="#trial">Request a guided trial</a>
       </div>
